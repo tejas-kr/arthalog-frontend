@@ -81,3 +81,13 @@ If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or give
 Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
 
 <!-- END EXPO AGENT CLI MANAGED BLOCK -->
+
+## ArthaLog project notes (appended manually — not managed above)
+
+- This repo is the **frontend only**. Backend (FastAPI) lives at `../arthalog/` — never add backend code here, and keep this repo out of that folder.
+- API contracts mirror `../arthalog/src/arthalog/schemas.py` + `routers/`: money is integer `amount_paise` end-to-end (`src/lib/money.ts`), enums are backend string values (`src/api/types.ts`). Any endpoint/schema change must be mirrored in `src/api/` in the same change.
+- Run: `npm run web` (browser :8081) or `npm start` (Expo). API URL via `EXPO_PUBLIC_API_BASE_URL` in `.env` (see `.env.example`; Android emulator needs `10.0.2.2`, physical device needs LAN IP).
+- Verify: `npm run typecheck`, `npx expo-doctor`. Dev OTPs are in `../arthalog/.otp-capture.txt` (backend dev only).
+- Refresh tokens: `expo-secure-store` on native, `localStorage` on web — never AsyncStorage. Access token in memory only (`src/store/auth.ts`).
+- Google Sign-In is implemented platform-split in `src/lib/googleSignIn.ts` (native, `@react-native-google-signin` + `expo-dev-client`, needs EAS dev build — never Expo Go) and `src/lib/googleSignIn.web.ts` (GIS); both need `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` matching backend `GOOGLE_CLIENT_IDS`. Web also needs the dev origin in the Web client's Authorized JavaScript origins. iOS release needs Sign in with Apple (Guideline 4.8). Upload tab is a stub until backend FR-3/4 exists.
+- UI baseline is `../arthalog/design/DESIGN.md` (W01–W11) + tokens in `src/theme.ts`; do not hard-code colours in screens.
